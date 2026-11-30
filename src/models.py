@@ -1,6 +1,7 @@
 # this file is for shared Database models between my legacy flask file (app.py) and my new FastAPI file
 
 # IMPORTS
+from sqlalchemy.sql.expression import false
 from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import Text, Column, func, DateTime, BigInteger, UniqueConstraint, Index
 from datetime import timezone, datetime
@@ -30,7 +31,7 @@ class User(SQLModel, table=True):
         },
     )
 
-    # relationships 
+    # relationships
     routes: List["Route"] = Relationship(back_populates="user")
     points: List["Point"] = Relationship(back_populates="user")
     settings: List["Settings"] = Relationship(back_populates="user")
@@ -53,6 +54,8 @@ class Route(SQLModel, table=True):
             "nullable": False,
         },
     )
+    shared: bool = Field(nullable=True)
+    views: int = Field(default=0, nullable=True)
     eta_seconds: int = Field(nullable=False)
     distance_km: Optional[float] = Field(default=None)
     elevation_change: str = Field(max_length=30, nullable=False)
@@ -128,17 +131,17 @@ class ActionLog(SQLModel, table=True):
         primary_key=True,
         sa_type=BigInteger,
     )
-    
+
     action: str = Field(nullable=False, max_length=100)  # e.g. 'pathfind_request', 'route_export'
 
-    info: str = Field(nullable=True) # e.g Exceptions within try/catch statements 
-    
+    info: str = Field(nullable=True) # e.g Exceptions within try/catch statements
+
     outcome: bool = Field(nullable=False) # true = success | false = fail
-    
-    duration_ms: Optional[int] = Field(default=None, nullable=True) # for measurable statistics 
-    
-    error_code: Optional[str] = Field(default=None, nullable=True, max_length=50) # for easy identification 
-    
+
+    duration_ms: Optional[int] = Field(default=None, nullable=True) # for measurable statistics
+
+    error_code: Optional[str] = Field(default=None, nullable=True, max_length=50) # for easy identification
+
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(timezone.utc),
         sa_type=DateTime(timezone=True),
@@ -146,7 +149,7 @@ class ActionLog(SQLModel, table=True):
             "server_default": func.now(),
             "nullable": False,
         },
-    )     
+    )
 
     __table_args__ = (
         Index("index_action_log_action_created", "action", "created_at"),
@@ -203,7 +206,7 @@ class RouteSharingTable(SQLModel, table=True):
         sa_column_kwargs={
             "server_default": func.now(),
             "nullable": False,
-        }, 
+        },
     )
     name: str = Field(max_length=100, nullable=False)
     user_id: int = Field(default=None, nullable=False)
