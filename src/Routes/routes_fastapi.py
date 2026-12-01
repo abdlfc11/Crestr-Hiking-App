@@ -20,7 +20,7 @@ from pyrate_limiter import Duration, Limiter, Rate
 # Local Modules
 from src.db import get_session, engine
 
-from src.models import Route, User, RouteSharingTable
+from src.models import Route, User, RouteSharingTable, UserRoute
 
 from src.constants import DEFAULT_CENTRE
 
@@ -104,9 +104,7 @@ def calculate_path(
     ]
 )
 def calculate_path(
-    data: CalculateRouteModel,
-    user: User = Depends(get_current_user),
-    db: Session = Depends(get_session)
+    data: CalculateRouteModel
 ):
     try:
         start_array = data.start_point
@@ -230,6 +228,7 @@ def save_route(
 
         route_name = data.route_name
         coordinates = data.coordinates # these are in Lon, Lat format
+        hash = data.hash
 
         if not route_name or not route_name.strip():
 
@@ -260,11 +259,24 @@ def save_route(
             name=route_name,
             coordinates=json.dumps(coordinates),
             user_id=user.id,
-
+            shared=False,
+            hash=hash,
+            views=0,
             distance_km=metrics["distance_km"],
             eta_seconds=metrics["eta_seconds"],
             elevation_change=metrics["elevation_gain_m"]
         )
+
+        db.add(route)
+        db.commit()
+
+        user_route = UserRoute(
+            type="owned",
+            user_id=user.id,
+            route_id=route.id
+        )
+        db.add(user_route)
+        db.commit()
 
         route_info = {
             "route_name": route_name,
@@ -272,10 +284,6 @@ def save_route(
             "eta_seconds": metrics["eta_seconds"],
             "elevation_gain_metres": metrics["elevation_gain_m"],
         }
-
-
-        db.add(route)
-        db.commit()
 
         log_action('Saving Route', True, None, None, 'SAVE_ROUTE')
 

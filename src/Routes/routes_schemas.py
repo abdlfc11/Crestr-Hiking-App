@@ -6,6 +6,7 @@ class CalculateRouteModel(BaseModel):
 
 class SaveRouteModel(BaseModel):
     route_name: str
+    hash: str
     coordinates: list[
         tuple[float, float] | tuple[float, float, float]
     ]

@@ -29,6 +29,7 @@ import localforage from "localforage";
 import { logError } from "../utils/logError-utils.js";
 import { initIcons } from "../init/icons.js";
 import { isMobileOrTablet } from "../constants.js";
+import { nanoid } from "nanoid/non-secure";
 
 let saveRouteForm: HTMLFormElement | null = null;
 
@@ -55,7 +56,7 @@ async function handleSaveRoute(e: Event) {
   let elevDisplayValue;
   let routeName = "";
   let eta = "";
-  let elevationChange = "";
+  let elevationChange;
   let pathCoordinates = [];
   let rawDistanceKm;
 
@@ -98,12 +99,14 @@ async function handleSaveRoute(e: Event) {
   try {
 
     const url = window.appConfig.apiSaveRouteUrl;
+    const routeHash = nanoid();
 
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         route_name: routeName,
+        hash: routeHash,
         coordinates: pathCoordinates,
       }),
     });
