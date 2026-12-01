@@ -1,12 +1,14 @@
 # this file is for shared Database models between my legacy flask file (app.py) and my new FastAPI file
 
 # IMPORTS
+from sqlalchemy.sql import null, table
 from sqlalchemy.sql.expression import false
 from sqlmodel import SQLModel, Field, Relationship
 from sqlalchemy import Text, Column, func, DateTime, BigInteger, UniqueConstraint, Index
 from datetime import timezone, datetime
 from typing import Optional, List
 from sqlalchemy.dialects.postgresql import TIMESTAMP
+from enum import Enum
 
 
 # DB MODELS
@@ -33,11 +35,14 @@ class User(SQLModel, table=True):
 
     # relationships
     routes: List["Route"] = Relationship(back_populates="user")
+    user_routes: List["UserRoute"] = Relationship(back_populates="user")
     points: List["Point"] = Relationship(back_populates="user")
     settings: List["Settings"] = Relationship(back_populates="user")
     session_table: List["SessionTable"] = Relationship(back_populates="user")
 
 # ROUTE TABLE
+# Stores saved route data, including geographic, meta and visibility data alongside a hash
+
 class Route(SQLModel, table=True):
 
      # name
@@ -59,6 +64,7 @@ class Route(SQLModel, table=True):
     eta_seconds: int = Field(nullable=False)
     distance_km: Optional[float] = Field(default=None)
     elevation_change: str = Field(max_length=30, nullable=False)
+    hash: str = Field(nullable=True)
 
     # relationships
     user_id: Optional[int] = Field(
@@ -219,3 +225,23 @@ class RouteSharingTable(SQLModel, table=True):
     __table_args__ = (
         UniqueConstraint("user_id", "route_hash", name="unique_user_route_hash"),
     )
+
+
+# User Route table
+# This is responsible for holding the relations between users and saved routes
+
+class OwnershipType(str, Enum):
+    saved = "saved"
+    owned = "owned"
+
+class UserRoute(SQLModel, table=True):
+    __tablename__ = "user_route"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    type: OwnershipType = Field(default=None, nullable=False)
+
+    # Relations
+    user_id: Optional[int] = Field(foreign_key="user.id", nullable=False, ondelete="CASCADE")
+    route_id: Optional[int] = Field(foreign_key="route.id")
+
+    user: Optional[User] = Relationship(back_populates="user_routes")
