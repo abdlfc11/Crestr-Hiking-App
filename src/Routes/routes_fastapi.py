@@ -71,7 +71,7 @@ router = APIRouter()
         )
     ]
 )
-def calculate_path(
+def normalise_route_stats(
     data: NormaliseRouteModel
 ):
     try:

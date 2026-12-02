@@ -18,7 +18,7 @@ from sqlmodel import Session, select
 # Local Module Imports
 from src.extensions import get_current_user, log_action
 from src.constants import DEFAULT_CENTRE, DEFAULT_ZOOM
-from src.models import User, Route, Settings, Point
+from src.models import User, Route, Settings, Point, UserRoute
 from src.config import Config
 from src.db import get_session, engine # get_session used for fastapi routes and engine used for short-lived Session instances in JINJA templates
 
@@ -243,11 +243,22 @@ def map_view(
         )
 
     try:
-        available_routes = db.exec(
-            select(Route)
-            .where(Route.user_id == user.id)
-            .order_by(Route.created_at.desc())
+
+        available_routes = []
+
+        route_ids = db.exec(
+            select(UserRoute.route_id)
+            .where(UserRoute.user_id == user.id)
         ).all()
+
+        for id in route_ids:
+            route = db.exec(
+                select(Route)
+                .where(Route.id == id)
+            ).one()
+
+            available_routes.append(route)
+
         saved_points = db.exec(
             select(Point)
             .where(Point.user_id == user.id)
