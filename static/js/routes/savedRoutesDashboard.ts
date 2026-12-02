@@ -155,7 +155,7 @@ async function onDeleteClick(event: MouseEvent) {
 
     }
   } catch (error) {
-    showToast(error.cause || "Sorry, there was an error downloading your route, please try again later.")
+    showToast(error.cause || "Sorry, there was an error deleting your route, please try again later.")
   }
 }
 
