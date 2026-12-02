@@ -242,6 +242,6 @@ class UserRoute(SQLModel, table=True):
 
     # Relations
     user_id: Optional[int] = Field(foreign_key="user.id", nullable=False, ondelete="CASCADE")
-    route_id: Optional[int] = Field(foreign_key="route.id")
+    route_id: Optional[int] = Field(foreign_key="route.id", nullable=False, ondelete="CASCADE")
 
     user: Optional[User] = Relationship(back_populates="user_routes")
