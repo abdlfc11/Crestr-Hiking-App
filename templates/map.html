@@ -690,21 +690,9 @@
     <div id="saved-routes-dashboard">
         <div class="inner-content">
 
-                {% if user is none or not user.preferred_name %}
-                    <header id="dashboard-header" class="saved-route-header">
-                        <div id="top-section">
-                            <h1>Please Login to save routes</h1>
-                            <div id="go-back-button-container">
-                                <a class="closebtn" id="saved-routes-dash-go-back-button">&times;</a>
-                            </div>
-
-                        </div>
-                    </header>
-                {% else %}
-
                 <header id="dashboard-header" class="saved-route-header">
                     <div id="top-section">
-                        <h1>Hi {{ user.preferred_name }}, these are your saved routes</h1>
+                        <h1>Saved Routes</h1>
 
                         <div id="go-back-button-container">
                             <a class="closebtn" id="saved-routes-dash-go-back-button">&times;</a>
@@ -812,8 +800,6 @@
                         </div>
                     {% endif %}
                 </div>
-            {% endif %}
-
         </div>
     </div>
 
