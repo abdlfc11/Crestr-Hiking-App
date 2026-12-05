@@ -31,12 +31,12 @@ interface AddSharedRouteInput {
 
 interface AddSharedRouteResponse {
   success: boolean
-  code: string
+  hash: string
 }
 
 export async function getRouteData(routeName: string): Promise<GetRouteDataResponse> {
 
-  const url = window.appConfig.apiGetRouteDataUrl; 
+  const url = window.appConfig.apiGetRouteDataUrl;
 
   const response = await fetch(url, {
     method: "POST",
@@ -51,7 +51,7 @@ export async function getRouteData(routeName: string): Promise<GetRouteDataRespo
   if (!response.ok || !data.success) {
     throw new Error(data.message || `getRouteData() : ${response.status}`, {cause: data.user_message || ERROR_MESSAGES.generic})
   }
-  
+
   return data
 
 }
@@ -67,9 +67,9 @@ export async function addSharedRoute(routeData: AddSharedRouteInput): Promise<Ad
 
   const data = await response.json();
 
-  if (!response.ok || (!data.success && !data.code)) {
+  if (!response.ok || (!data.success && !data.hash)) {
     throw new Error(data.message || `addSharedRoute() : ${response.status}`, {cause: data.user_message || ERROR_MESSAGES.generic})
-  }; 
+  };
 
   return data
 }

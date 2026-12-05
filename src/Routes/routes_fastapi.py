@@ -7,18 +7,20 @@ import traceback
 import hashlib
 
 # Third-Party Libraries
+from sqlalchemy import exc
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select, update
 import gpxpy
 from fastkml.kml import KML
 from fitparse import FitFile
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, File, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, File, UploadFile
 from fastapi.responses import StreamingResponse
 from fastapi_limiter.depends import RateLimiter
 from pyrate_limiter import Duration, Limiter, Rate
 
 # Local Modules
-from src.db import get_session, engine
+from src.config import Config
+from src.db import get_session
 
 from src.models import Route, User, RouteSharingTable, UserRoute
 
@@ -29,7 +31,6 @@ from src.Adapters.adapter import BRouterAdapter
 from src.extensions import (
     log_action,
     get_current_user,
-    get_user_from_session_id,
     rate_limit_exceeded_callback
 )
 from src.Routes.routes_schemas import (
@@ -500,18 +501,6 @@ def get_route_data(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_session)
 ):
-
-    if not user:
-
-        raise HTTPException(
-            status_code=401,
-            detail={
-                "success": False,
-                "message": "Unauthenticated attempt to load a route.",
-                "user_message": "Please Login to share a route."
-            }
-        )
-
     route_name = data.route_name
 
     if not route_name:
@@ -545,7 +534,7 @@ def get_route_data(
     coordinates = json.loads(route.coordinates)
     eta_seconds = route.eta_seconds
     distance = route.distance_km
-    elevation_change = route.elevation_change
+    elevation_change = route.elevation_gain
 
     has_elevation = check_elevation(coordinates)
 
@@ -609,7 +598,7 @@ def get_route_data(
 
 #region Get Shared Route
 @router.get(
-    "/routing/route/{route_id}",
+    "/routing/route/{hash}",
     dependencies=[
         Depends(
             RateLimiter(
@@ -620,11 +609,11 @@ def get_route_data(
     ]
 )
 def get_shared_route(
-    route_id: str,
+    hash: str,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_session)
 ):
-    if not route_id:
+    if not hash:
         raise HTTPException(
             status_code=422,
             detail={
@@ -635,10 +624,16 @@ def get_shared_route(
         )
 
     try:
-        route = db.exec(
-            select(RouteSharingTable)
-            .where(RouteSharingTable.route_id==route_id)
-        ).first()
+        if Config.USE_NEW_ROUTE_TABLE:
+            route = db.exec(
+                select(Route)
+                .where(Route.hash==hash, Route.shared == True)
+            ).one()
+        else:
+            route = db.exec(
+                select(RouteSharingTable)
+                .where(RouteSharingTable.route_id==hash)
+            ).one()
 
         if not route:
             raise HTTPException(
@@ -743,119 +738,141 @@ def add_shared_route(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_session)
 ):
-    if not user:
-        raise HTTPException(
-            status_code=401,
-            detail={
-                "success": False,
-                "message": "Unauthenticated attempt to share a route",
-                "user_message": "Please login to share a route"
+    if Config.USE_NEW_ROUTE_TABLE:
+
+        try:
+            name = data.name
+
+            route = db.exec(
+                select(Route)
+                .where(Route.user_id == user.id, Route.name == name)
+            ).one()
+
+            route.shared = True
+            db.commit()
+
+            return {
+                "success": True,
+                "hash": route.hash
             }
-        )
-
-    try:
-
-        eta_seconds = data.eta_seconds
-        distance_km = data.distance_km
-        elevation_gain = data.elevation_gain
-        coordinates = data.coordinates
-        route_id = data.route_id
-        name = data.name
-
-        if not coordinates:
+        except HTTPException:
+            raise
+        except IntegrityError:
+            db.rollback()
             raise HTTPException(
-                status_code=422,
+                status_code=400,
                 detail={
                     "success": False,
-                    "message": "Empty coordinates given",
-                    "user_message": "Sorry, the route you tried to share was invalid."
+                    "message": "Could not find user's route to be shared",
+                    "user_message": "Sorry, there was an unexpected error whilst sharing your route. "
                 }
             )
 
-        normalised_coords = [
-            [
-                round(float(coord[0]), 5),
-                round(float(coord[1]), 5),
-                float(coord[2]) if len(coord) >= 3 else 0,
+    else:
+        try:
+
+            eta_seconds = data.eta_seconds
+            distance_km = data.distance_km
+            elevation_gain = data.elevation_gain
+            coordinates = data.coordinates
+            route_id = data.route_id # for clarity this is the hash to be used in the URL loading this route
+            name = data.name
+
+            if not coordinates:
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "success": False,
+                        "message": "Empty coordinates given",
+                        "user_message": "Sorry, the route you tried to share was invalid."
+                    }
+                )
+
+            normalised_coords = [
+                [
+                    round(float(coord[0]), 5),
+                    round(float(coord[1]), 5),
+                    float(coord[2]) if len(coord) >= 3 else 0,
+                ]
+                for coord in coordinates
             ]
-            for coord in coordinates
-        ]
-        hash_coords = [
-            [coord[0], coord[1]]
-            for coord in normalised_coords
-        ]
-        route_json = json.dumps(hash_coords, separators=(',', ':'))
-        route_hash = hashlib.sha256(route_json.encode('utf-8')).hexdigest()
+            hash_coords = [
+                [coord[0], coord[1]]
+                for coord in normalised_coords
+            ]
+            route_json = json.dumps(hash_coords, separators=(',', ':'))
+            route_hash = hashlib.sha256(route_json.encode('utf-8')).hexdigest()
 
-        existing_route = db.exec(
-            select(RouteSharingTable)
-            .where(
-                RouteSharingTable.user_id == user.id,
-                RouteSharingTable.route_hash == route_hash,
+            existing_route = db.exec(
+                select(RouteSharingTable)
+                .where(
+                    RouteSharingTable.user_id == user.id,
+                    RouteSharingTable.route_hash == route_hash,
+                )
+            ).first()
+
+            if existing_route:
+                return {
+                    "success": True,
+                    "code": existing_route.route_id,
+                }
+
+            SharedRoute = RouteSharingTable(
+                name=name,
+                route_id=route_id,
+                user_id=user.id,
+                coordinates=json.dumps(normalised_coords),
+                distance_km=distance_km,
+                eta_seconds=eta_seconds,
+                elevation_gain=elevation_gain,
+                route_hash=route_hash
             )
-        ).first()
-        if existing_route:
+
+            db.add(SharedRoute)
+            db.commit() #
+
             return {
                 "success": True,
-                "code": existing_route.route_id,
+                "hash": route_id
             }
 
-        SharedRoute = RouteSharingTable(
-            name=name,
-            route_id=route_id,
-            user_id=user.id,
-            coordinates=json.dumps(normalised_coords),
-            distance_km=distance_km,
-            eta_seconds=eta_seconds,
-            elevation_gain=elevation_gain,
-            route_hash=route_hash
-        )
-
-        db.add(SharedRoute)
-        db.commit() #
-
-        return {
-            "success": True,
-            "code": route_id
-        }
-
-    except HTTPException:
-        raise
-    except IntegrityError:
-        db.rollback()
-        existing_route = db.exec(
-            select(RouteSharingTable)
-            .where(
-                RouteSharingTable.user_id == user.id,
-                RouteSharingTable.route_hash == route_hash,
+        except HTTPException:
+            raise
+        except IntegrityError:
+            db.rollback()
+            existing_route = db.exec(
+                select(RouteSharingTable)
+                .where(
+                    RouteSharingTable.user_id == user.id,
+                    RouteSharingTable.route_hash == route_hash,
+                )
+            ).first()
+            if existing_route:
+                return {
+                    "success": True,
+                    "hash": existing_route.route_id,
+                }
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "success": False,
+                    "message": "The route could not be shared because its ID is already in use.",
+                    "user_message": "Sorry, this route could not be shared. Please try again."
+                }
             )
-        ).first()
-        if existing_route:
-            return {
-                "success": True,
-                "code": existing_route.route_id,
-            }
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "success": False,
-                "message": "The route could not be shared because its ID is already in use.",
-                "user_message": "Sorry, this route could not be shared. Please try again."
-            }
-        )
-    except Exception as e:
-        short_traceback = "".join(traceback.format_exception_only(type(e), e)).strip()
+        except Exception as e:
+            short_traceback = "".join(traceback.format_exception_only(type(e), e)).strip()
 
-        log_action('Sharing Route', False, short_traceback, None, 'ADD_SHARED_ROUTE')
+            log_action('Sharing Route', False, short_traceback, None, 'ADD_SHARED_ROUTE')
 
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "success": False,
-                "message": "Error whilst sharing route",
-                "user_message": "Sorry, there was an unexpected error whilst sharing your route. "
-            }
-        )
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "success": False,
+                    "message": "Error whilst sharing route",
+                    "user_message": "Sorry, there was an unexpected error whilst sharing your route. "
+                }
+            )
 
 #endregion
 
