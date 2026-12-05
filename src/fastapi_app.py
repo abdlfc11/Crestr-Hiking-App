@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 import traceback
-from sqlmodel import Session, select
+from sqlmodel import Session, and_, or_, select
 
 # Local Module Imports
 from src.extensions import get_current_user, log_action
@@ -225,6 +225,7 @@ def map_view(
 
     if not user:
         available_routes = []
+        public_routes = []
         saved_points = []
 
         return templates.TemplateResponse(
@@ -235,6 +236,7 @@ def map_view(
                 "map_centre": DEFAULT_CENTRE,
                 "map_zoom": DEFAULT_ZOOM,
                 "available_routes": available_routes,
+                "public_routes": public_routes,
                 "saved_points": saved_points,
                 "logged_in": "false",
                 "config": Config,
@@ -245,10 +247,12 @@ def map_view(
     try:
 
         available_routes = []
+        public_routes = []
 
+        # Available routes
         route_ids = db.exec(
             select(UserRoute.route_id)
-            .where(UserRoute.user_id == user.id)
+            .where(UserRoute.user_id == user.id,)
         ).all()
 
         for id in route_ids:
@@ -258,6 +262,25 @@ def map_view(
             ).one()
 
             available_routes.append(route)
+
+        # Public Routes
+        public_route_ids = db.exec(
+            select(UserRoute.route_id)
+            .where(and_(
+                UserRoute.user_id != user.id,
+                UserRoute.type == "owned"
+            ))
+        ).all()
+
+        for id in public_route_ids:
+            route = db.exec(
+                select(Route)
+                .where(and_(Route.id == id, Route.shared == True))
+            ).first()
+
+            if route:
+                public_routes.append(route)
+
 
         saved_points = db.exec(
             select(Point)
@@ -273,6 +296,7 @@ def map_view(
                 "map_centre": DEFAULT_CENTRE,
                 "map_zoom": DEFAULT_ZOOM,
                 "available_routes": available_routes,
+                "public_routes": public_routes,
                 "saved_points": saved_points,
                 "logged_in": "true",
                 "config": Config,
