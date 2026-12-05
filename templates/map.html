@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="{{ url_for('static', path='css/pages/map.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/pages/stats-panel.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/pages/saved-routes.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/pages/explore-routes-panel.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/pages/settings-panel.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/pages/import-route.css') }}">
 
@@ -208,6 +209,7 @@
 
             <div id="mobile-nav-dropdown-content" class="context-menu">
                 <button id="mobile-nav-saved-routes" class="context-menu-option" aria-label="Open saved routes panel">Saved Routes</button>
+                <button id="mobile-nav-explore-routes" class="context-menu-option" aria-label="Open explore routes panel">Explore Routes</button>
                 <button id="mobile-nav-import-route" class="context-menu-option" aria-label="Open import route panel">Import Routes</button>
                 <button id="mobile-nav-settings" class="context-menu-option" aria-label="Open settings panel">Settings</button>
                 <button id="mobile-nav-report-bug" class="context-menu-option" aria-label="Open report issue modal">Report Bug</button>
@@ -599,6 +601,7 @@
     <!-- ##### SIDE NAV RAIL ##### -->
     <div id="the-sidenav" class="sidenav" aria-label="Main navigation">
         <div class="sidenav-inner">
+
             <button
                 type="button"
                 id="saved-routes-dash-open-button"
@@ -607,6 +610,16 @@
             >
                 <i data-lucide="waypoints"></i>
                 <span class="nav-label">Saved Routes</span>
+            </button>
+
+            <button
+                type="button"
+                id="explore-routes-open-button"
+                class="sidenav-button"
+                aria-label="Explore Routes"
+            >
+                <i data-lucide="search"></i>
+                <span class="nav-label">Explore Routes</span>
             </button>
 
             <button
@@ -687,15 +700,15 @@
     </div>
 
     <!-- ##### SAVED ROUTE DASHBOARD ##### -->
-    <div id="saved-routes-dashboard">
-        <div class="inner-content">
+    <div id="saved-routes-dashboard" class="panel-wrapper">
+        <div class="panel-inner-content">
 
-                <header id="dashboard-header" class="saved-route-header">
-                    <div id="top-section">
-                        <h1>Saved Routes</h1>
+                <header id="dashboard-header" class="panel-header-container">
+                    <div class="panel-inner-header-container">
+                        <h1 class="panel-header">Saved Routes</h1>
 
                         <div id="go-back-button-container">
-                            <a class="closebtn" id="saved-routes-dash-go-back-button">&times;</a>
+                            <a class="panel-close-button" id="saved-routes-dash-go-back-button">&times;</a>
                         </div>
 
                     </div>
@@ -730,7 +743,7 @@
                             </div>
                             <div class="route-card-cell">
                                 <span class="route-card-mobile-label">Elevation gain</span>
-                                <span class="route-card-value">{{ route.elevation_change | format_elevation }}</span>
+                                <span class="route-card-value">{{ route.elevation_gain | format_elevation }}</span>
                             </div>
                             <div class="route-card-actions">
                                 <button
@@ -803,16 +816,63 @@
         </div>
     </div>
 
-    <!-- ##### SETTINGS ##### -->
-    <div id="settings-panel">
-        <div class="inner-content">
-            <header class="settings-header">
-                <div class="settings-header-container">
 
-                    <h1>Settings</h1>
+    <!-- ##### EXPLORE ROUTES ##### -->
+    <div id="explore-routes-panel" class="panel-wrapper">
+        <div class="panel-inner-content">
+            <header class="panel-header-container">
+                <div class="panel-inner-header-container">
+                    <div class="explore-routes-title-group">
+                        <h1 class="panel-header">Explore Routes</h1>
+                    </div>
+                    <div class="explore-routes-close-container">
+                        <button
+                            type="button"
+                            id="explore-routes-close-button"
+                            class="panel-close-button"
+                            aria-label="Close explore routes"
+                        >&times;</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="explore-routes-content">
+                <section class="explore-route-grid" aria-label="Available hiking routes">
+                    {% if public_routes %}
+                        {% for route in public_routes %}
+                            <article class="explore-route-card">
+                                <div class="explore-route-card-topline">
+                                    <!-- <span class="explore-route-region">{{ route.region }}</span> -->
+                                </div>
+                                <h2 class="explore-route-name">{{ route.name }}</h2>
+                                <!-- <p class="explore-route-description">{{ route.description }}</p> -->
+                                <div class="explore-route-stats">
+                                    <div><span>Distance</span><strong>{{ route.distance_km | format_distance }}</strong></div>
+                                    <div><span>ETA</span><strong>{{ route.eta_seconds | format_eta }}</strong></div>
+                                    <div><span>Elevation Gain</span><strong>{{ route.elevation_gain | format_elevation }}</strong></div>
+                                </div>
+                                <div class="explore-route-card-footer">
+                                    <button type="button" class="explore-route-button">View route <i data-lucide="arrow-up-right"></i></button>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    {% endif %}
+                </section>
+            </main>
+        </div>
+    </div>
+
+
+    <!-- ##### SETTINGS ##### -->
+    <div id="settings-panel" class="panel-wrapper">
+        <div class="panel-inner-content">
+            <header class="panel-header-container">
+                <div class="panel-inner-header-container">
+
+                    <h1 class="panel-header">Settings</h1>
 
                     <div id="settings-close-button-container">
-                        <a class="settingCloseButton" id="settings-close-button">&times;</a>
+                        <a class="panel-close-button" id="settings-close-button">&times;</a>
                     </div>
                 </div>
             </header>
@@ -887,52 +947,26 @@
                     </div>
                 {% endif %}
             </section>
-
-            <!-- ##### FOOTER (inc. logout button) ##### -->
-            <div class="settings-sticky-footer">
-                <!-- Used to have logout button but this was moved to the sidenav -->
-            </div>
         </div>
     </div>
 
     <!-- ##### IMPORT ROUTE ##### -->
-    <div id="import-route-panel">
-        <div class="import-route-inner">
+    <div id="import-route-panel" class="panel-wrapper">
+        <div class="panel-inner-content">
 
             <!-- HEADER -->
-            <header class="import-route-header">
-                <div class="import-route-header-container">
-                    <h1 class="import-route-title">Import</h1>
-                    <h1 class="import-route-title">Route</h1>
+            <header class="panel-header-container">
+                <div class="panel-inner-header-container">
+                    <h1 class="panel-header">Import Route</h1>
 
                     <div class="import-route-close-container">
-                        <a id="import-route-close-button" class="import-route-close-button">&times;</a>
+                        <a id="import-route-close-button" class="panel-close-button">&times;</a>
                     </div>
                 </div>
             </header>
 
             <!-- CONTENT -->
             <section class="import-route-content">
-
-                <!-- Import method -->
-                <div id="import-route-import-method-row" class="import-route-item">
-                    <div class="import-route-text">
-                        <span class="import-route-item-title">Import method</span>
-                        <span class="import-route-item-description">Choose how you want to load your route</span>
-                    </div>
-
-                    <div id="file-route-input-pill" class="settings-radio-pills">
-                        <label class="radio-pill">
-                            <input id="file-route-input-type" type="radio" name="import-route-method" value="file" checked>
-                            <span>File</span>
-                        </label>
-
-                        <label style="cursor: not-allowed;" id="url-route-input-pill" class="radio-pill" data-tooltip="We're currently building URL Import, please use the File Import feature to add your files.">
-                            <input id="url-route-input-type" type="radio" name="import-route-method" value="url" disabled>
-                            <span class="disabled">URL</span>
-                        </label>
-                    </div>
-                </div>
 
                 <!-- file upload -->
                 <div class="import-route-item" id="import-route-file-row">
@@ -946,21 +980,6 @@
                         id="import-route-file-input"
                         accept=".gpx,.kml,.fit,.geojson"
                         class="settings-input"
-                    >
-                </div>
-
-                <!-- URL input -->
-                <div class="import-route-item" id="import-route-url-row" style="display: none;">
-                    <div class="import-route-text">
-                        <span class="import-route-item-title">Route URL</span>
-                        <span class="import-route-item-description">Paste a public route link</span>
-                    </div>
-
-                    <input
-                        type="url"
-                        id="import-route-url-input"
-                        class="settings-input"
-                        placeholder="https://example.com/route"
                     >
                 </div>
 
@@ -997,7 +1016,7 @@
             </section>
 
             <!-- FOOTER -->
-            <div class="import-route-footer">
+            <div class="panel-footer">
                 <button id="import-route-cancel-button" class="import-route-footer-button secondary">
                     Cancel
                 </button>
@@ -1065,7 +1084,7 @@
          so entry filenames can be content-hashed to bust browser/CDN caches) -->
     <script type="module" src="{{ url_for('static', path=vite_asset('static/js/init/init.ts')) }}"></script>
     <script type="module" src="{{ url_for('static', path=vite_asset('static/js/routes/savedRoutesDashboard.ts')) }}"></script>
-    <script type="module" src="{{ url_for('static', path=vite_asset('static/js/importRoute.ts')) }}"></script>
+    <script type="module" src="{{ url_for('static', path=vite_asset('static/js/routes/import-route/importRoute.ts')) }}"></script>
 
 </body>
 </html>

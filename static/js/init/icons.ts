@@ -19,7 +19,8 @@ import {
   ArrowUpRight,
   Bookmark,
   Menu,
-  Route
+  Route,
+  Search
 } from 'lucide';
 
 export function initIcons() {
@@ -44,7 +45,8 @@ export function initIcons() {
             ArrowUpRight,
             Bookmark,
             Menu,
-            Route
+            Route,
+            Search
         }
     })
 }
