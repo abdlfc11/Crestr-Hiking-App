@@ -23,3 +23,4 @@ class Config:
     UMAMI_WEBSITE_ID = os.getenv('UMAMI_WEBSITE_ID')
     UMAMI_SCRIPT_URL = os.getenv('UMAMI_SCRIPT_URL')
     ENVIRONMENT = os.getenv('ENVIRONMENT')
+    USE_NEW_ROUTE_TABLE = os.getenv('USE_NEW_ROUTE_TABLE')

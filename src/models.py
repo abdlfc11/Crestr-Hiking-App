@@ -59,12 +59,12 @@ class Route(SQLModel, table=True):
             "nullable": False,
         },
     )
-    shared: bool = Field(nullable=True)
-    views: int = Field(default=0, nullable=True)
+    shared: Optional[bool] = Field(nullable=True)
+    views: Optional[int] = Field(default=0, nullable=True)
     eta_seconds: int = Field(nullable=False)
     distance_km: Optional[float] = Field(default=None)
-    elevation_change: str = Field(max_length=30, nullable=False)
-    hash: str = Field(nullable=True)
+    elevation_gain: str = Field(max_length=30, nullable=False)
+    hash: Optional[str] = Field(nullable=True)
 
     # relationships
     user_id: Optional[int] = Field(
@@ -132,20 +132,11 @@ class Settings(SQLModel, table=True):
 class ActionLog(SQLModel, table=True):
     __tablename__ = "action_log"
 
-    id: Optional[int] = Field(
-        default=None,
-        primary_key=True,
-        sa_type=BigInteger,
-    )
-
+    id: Optional[int] = Field(default=None, primary_key=True, sa_type=BigInteger)
     action: str = Field(nullable=False, max_length=100)  # e.g. 'pathfind_request', 'route_export'
-
     info: str = Field(nullable=True) # e.g Exceptions within try/catch statements
-
     outcome: bool = Field(nullable=False) # true = success | false = fail
-
     duration_ms: Optional[int] = Field(default=None, nullable=True) # for measurable statistics
-
     error_code: Optional[str] = Field(default=None, nullable=True, max_length=50) # for easy identification
 
     created_at: datetime = Field(
