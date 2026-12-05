@@ -7,58 +7,11 @@
   Depends on: base/tokens.css, layout/slide-panel.css.
 */
 
-body {
-  background-color: #c3d6e9;
-}
-
-.saved-route-header {
-  width: 100%;
-  display: block;
-  margin: 0;
-  padding: 0;
-}
-
-#top-section {
-  padding: 2.5rem 4rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  box-sizing: border-box;
-  gap: 20px;
-}
-
-#dashboard-header h1 {
-  margin: 0;
-  flex: 1;
-  min-width: 0;
-  font-size: clamp(1.5rem, 2.2vw, 2.2rem);
-  font-weight: 700;
-  color: var(--ink-strong);
-  white-space: nowrap;
-}
-
 #go-back-button-container {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   flex-shrink: 0;
-}
-
-#saved-routes-dash-go-back-button {
-  padding: 10px;
-  text-decoration: none;
-  font-size: 25px;
-  color: #818181;
-  display: block;
-  transition: 0.3s;
-  width: max-content;
-  cursor: pointer;
-  border-radius: 8px;
-}
-
-#saved-routes-dash-go-back-button:hover {
-  color: var(--ink-strong);
 }
 
 /* Route list */

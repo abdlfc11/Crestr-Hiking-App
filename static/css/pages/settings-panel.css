@@ -1,9 +1,9 @@
 /*
   SETTINGS PANEL
   Panel wrapper/header/footer/close button now shared via layout/slide-panel.css
-  
+
   The toggle switch now shared via components/toggle-switch.css
-  
+
   Only settings-specific content remains here.
 
   Depends on: base/tokens.css, layout/slide-panel.css,

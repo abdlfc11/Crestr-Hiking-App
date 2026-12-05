@@ -1,15 +1,13 @@
-/* 
+/*
   SLIDE PANEL
 
   Defines the panel used by #settings-panel, #import-route-panel and #saved-routes-dashboard
-  
-  Panel-specific things such as unqiue content stay in each page's own file (css/pages/a_page.css) 
+
+  Panel-specific things such as unqiue content stay in each page's own file (css/pages/a_page.css)
 */
 
 /* Wrapper */
-#settings-panel,
-#import-route-panel,
-#saved-routes-dashboard {
+.panel-wrapper {
   position: fixed;
   top: 0;
   left: 0;
@@ -26,9 +24,7 @@
 
 /* Inner content — flex column so header/content/footer stack and footer
    can stick to the bottom via margin-top:auto on the destructive row */
-#settings-panel .inner-content,
-.import-route-inner,
-#saved-routes-dashboard .inner-content {
+.panel-inner-content {
   width: 100vw;
   height: 100vh;
   box-sizing: border-box;
@@ -36,17 +32,37 @@
   flex-direction: column;
 }
 
-/* Header bar */
-.settings-header,
-.import-route-header,
-#top-section {
+.panel-header-container {
+  width: 100%;
+  display: block;
+  margin: 0;
+  padding: 0;
   background: var(--bg);
   border-bottom: 1px solid var(--border-alt);
 }
 
+.panel-inner-header-container {
+  padding: 2.5rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 20px;
+}
+
+.panel-header {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+  font-weight: 700;
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+
 /* Solid footer bar */
-.settings-sticky-footer,
-.import-route-footer {
+.panel-footer {
   background: var(--card-bg);
   border-top: 1px solid var(--card-border);
   padding: 1.1rem 4rem;
@@ -59,9 +75,7 @@
 }
 
 /* Close button (the "X") */
-.settingCloseButton,
-.import-route-close-button,
-#saved-routes-dashboard .closebtn {
+.panel-close-button {
   font-size: 32px;
   line-height: 1;
   cursor: pointer;
@@ -74,9 +88,7 @@
   border-radius: 5px;
 }
 
-.settingCloseButton:hover,
-.import-route-close-button:hover,
-#saved-routes-dashboard .closebtn:hover {
+.panel-close-button:hover {
   color: var(--ink-strong);
   transform: scale(1.1);
 }

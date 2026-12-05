@@ -1,4 +1,4 @@
-/* 
+/*
   BASE / RESET
 
   This defines global page-level rules that apply everywhere.
@@ -8,13 +8,13 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: var(--bg);
+  background-color: white;
   font-family: var(--font-system);
   overflow: hidden;
 }
 
 /* this disables interaction with the entire app during the tour */
-body.tour-active, 
+body.tour-active,
 body.tour-active * {
   pointer-events: none !important;
   cursor: default !important;
@@ -48,7 +48,7 @@ a {
   touch-action: manipulation;
 }
 
-/* This respects reduced-motion preference 
+/* This respects reduced-motion preference
   Implemented as a general accessibility rule that applies
    to any transition using these component classes on any page. */
 @media (prefers-reduced-motion: reduce) {
