@@ -42,6 +42,19 @@ const routeNameEntry = document.getElementById("route-name") as HTMLInputElement
 const routeETADisplay = document.getElementById("route-eta-display");
 const routeElevationDisplay = document.getElementById("route-elevation-change-display");
 
+interface saveRouteResponse {
+  success: boolean,
+  route_info: savedRouteResponseInfo | null,
+  message: string | null,
+  user_message: string | null
+}
+
+interface savedRouteResponseInfo {
+  route_name: string,
+  distance_km: number,
+  eta_seconds: number,
+  elevation_gain_metres: number
+}
 
 
 export function initSaveRoute() {
@@ -111,14 +124,14 @@ async function handleSaveRoute(e: Event) {
       }),
     });
 
-    const data = await response.json();
+    const data: saveRouteResponse = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || response.status, {cause : data.user_message || "Sorry, there was an error saving your route, please try again later."});
+      throw new Error(data.message || `${response.status}`, {cause : data.user_message || "Sorry, there was an error saving your route, please try again later."});
     };
 
     if (!data.success) {
-      throw new Error(data.message || response.status, {cause : data.user_message || "Sorry, there was an error saving your route, please try again later."});
+      throw new Error(data.message || `${response.status}`, {cause : data.user_message || "Sorry, there was an error saving your route, please try again later."});
     };
 
     if (routeNameEntry) routeNameEntry.value = "";
