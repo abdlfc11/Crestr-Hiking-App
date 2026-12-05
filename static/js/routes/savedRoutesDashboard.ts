@@ -245,7 +245,7 @@ async function onShareRouteClick(
     const addSharedRouteResponse = await addSharedRoute(sharedRouteData);
 
     const url = new URL("/map", window.location.origin);
-    url.searchParams.set("route_id", addSharedRouteResponse.code)
+    url.searchParams.set("route_id", addSharedRouteResponse.hash)
 
     await QRCode.toCanvas(shareRouteModalCanvas, url.toString());
     showModal(true, shareRouteModal);

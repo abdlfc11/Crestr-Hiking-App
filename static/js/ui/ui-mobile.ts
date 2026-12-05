@@ -3,9 +3,10 @@
 
 // Imports
 
-import { addClickListener, showModal } from "../utils/ui-utils";
-import { openImportRoute, openSavedRoutesDash, openSettings } from "./ui-panels";
-import { clearManualRoute, redoManualRoutePoint, undoManualRoutePoint } from "./ui-routing";
+import { openImportRoute } from "../routes/import-route/helpers.js";
+import { addClickListener, showModal } from "../utils/ui-utils.js";
+import { openSavedRoutesDash, openSettings, openExploreRoutesPanel } from "./ui-panels.js";
+import { clearManualRoute, redoManualRoutePoint, undoManualRoutePoint } from "./ui-routing.js";
 
 // HTML Elements
 
@@ -13,6 +14,7 @@ import { clearManualRoute, redoManualRoutePoint, undoManualRoutePoint } from "./
 const mobileNavButton = document.getElementById("mobile-nav-button");
 const mobileNavDropdownContent = document.getElementById("mobile-nav-dropdown-content");
 const mobileNavSavedRoutes = document.getElementById("mobile-nav-saved-routes");
+const mobileNavExploreRoutes = document.getElementById("mobile-nav-explore-routes");
 const mobileNavImportRoutes = document.getElementById("mobile-nav-import-route");
 const mobileNavSettings = document.getElementById("mobile-nav-settings");
 const mobileNavReportBug = document.getElementById("mobile-nav-report-bug");
@@ -42,6 +44,7 @@ export function initMobile() {
   addClickListener(mobileNavSettings, openSettings, "click");
   addClickListener(mobileNavImportRoutes, openImportRoute, "click");
   addClickListener(mobileNavSavedRoutes, openSavedRoutesDash, "click");
+  addClickListener(mobileNavExploreRoutes, openExploreRoutesPanel, "click");
 
   // These event listeners are for mobile routing actions
   addClickListener(mobileActionsButton, () => {

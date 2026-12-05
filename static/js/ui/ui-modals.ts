@@ -19,9 +19,12 @@ import {
   closeSavedRoutesDash,
   openSettings,
   closeSettings,
-  openImportRoute,
-  closeImportRoute
 } from "./ui-panels.js";
+
+import {
+  closeImportRoute,
+  openImportRoute
+} from "../routes/import-route/helpers.js";
 
 import { formatDistance } from "../utils/format-utils.js";
 import localforage from "localforage";

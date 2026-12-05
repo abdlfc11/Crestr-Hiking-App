@@ -15,4 +15,7 @@ export const ERROR_MESSAGES = {
     SEARCH : {
         GENERIC : "Sorry, there was an unexpected error finding that location, please try again later. "
     },
+    IMPORT: {
+      GENERIC : "Sorry, there was an error importing your route."
+    }
 };

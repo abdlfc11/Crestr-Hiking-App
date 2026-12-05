@@ -37,11 +37,17 @@ import {
 
 import {
   openSavedRoutesDash, closeSavedRoutesDash, openSettings, closeSettings,
-  openImportRoute, closeImportRoute,
-  cancelRouteImport
+  openExploreRoutesPanel, closeExploreRoutesPanel
 } from "./ui-panels.js";
 
-import { initImportRoutePanel } from "../importRoute.js";
+import {
+  cancelRouteImport,
+  closeImportRoute,
+  openImportRoute
+} from "../routes/import-route/helpers.js";
+
+import { initImportRoutePanel } from "../routes/import-route/importRoute.js";
+
 import { initMobile } from "./ui-mobile.js";
 import { handleInitialTour } from "./ui-tours.js";
 import { checkForUpdate } from "./ui-updates.js";
@@ -62,6 +68,9 @@ function initNavRail() {
   const openSavedRoutesDashButton = document.getElementById("saved-routes-dash-open-button");
   const closeSavedRoutesDashButton = document.getElementById("saved-routes-dash-go-back-button");
 
+  const exploreRoutesOpenButton = document.getElementById("explore-routes-open-button");
+  const exploreRoutesCloseButton = document.getElementById("explore-routes-close-button");
+
   const settingOpenButton = document.getElementById("settings-open-button");
   const settingCloseButton = document.getElementById("settings-close-button");
 
@@ -72,6 +81,9 @@ function initNavRail() {
   // Event Listeners
   addClickListener(openSavedRoutesDashButton, openSavedRoutesDash, "click");
   addClickListener(closeSavedRoutesDashButton, closeSavedRoutesDash, "click");
+
+  addClickListener(exploreRoutesOpenButton, openExploreRoutesPanel, "click");
+  addClickListener(exploreRoutesCloseButton, closeExploreRoutesPanel, "click");
 
   addClickListener(settingOpenButton, openSettings, "click");
   addClickListener(settingCloseButton, closeSettings, "click");
@@ -86,7 +98,6 @@ function initNavRail() {
   addClickListener(reportIssueOpenButton, () => showReportIssueModal(true), "click");
   addClickListener(shortcutsModalOpenButton, () => showModal(true, shortcutsModal), "click");
 }
-
 
 
 // Initialisation
